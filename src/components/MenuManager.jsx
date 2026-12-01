@@ -14,6 +14,7 @@ const EMPTY = {
   category: "",
   photoUrl: "",
 };
+const CATEGORIES = ["Rice", "Noodles", "Drinks", "Starters", "Snacks"];
 
 function MenuManager({ vendorId }) {
   const [category, setCategory] = useState("All");
@@ -77,16 +78,33 @@ function MenuManager({ vendorId }) {
       </ul>
       <form className="card form" onSubmit={handleAdd}>
         <h3>Add an item</h3>
-        {["name", "description", "price", "category", "photoUrl"].map((f) => (
-          <input
-            key={f}
-            name={f}
-            placeholder={f === "photoUrl" ? "Photo link (optional)" : f}
-            type={f === "price" ? "number" : "text"}
-            value={values[f]}
-            onChange={handleChange}
-          />
-        ))}
+        {["name", "description", "price", "category", "photoUrl"].map((f) =>
+          f === "category" ? (
+            <select
+              key={f}
+              name={f}
+              value={values[f]}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Choose a category</option>
+              {CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              key={f}
+              name={f}
+              placeholder={f === "photoUrl" ? "Photo link (optional)" : f}
+              type={f === "price" ? "number" : "text"}
+              value={values[f]}
+              onChange={handleChange}
+            />
+          ),
+        )}
         {error && (
           <p className="field-error" role="alert">
             {error}

@@ -41,3 +41,90 @@ query,
 where,
 writeBatch,
 } from "firebase/firestore";
+
+# Week 7 reflection
+
+1. Copy one rule from your firestore.rules (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else. (One rule explained)
+
+Menu rules:
+
+match /menu/{itemId} {
+allow read: if true;
+allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+}
+
+match /menu/{itemId} {
+— Applies these rules to every menu item document ({itemId}) inside a specific vendor's menu subcollection (/vendors/{vendorId}/menu/{itemId}).
+
+allow read: if true;
+— Allows anyone to read and view menu items.
+
+allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+— Controls creating, updating and deleting menu items (CRUD):
+
+isAdmin()
+— Allows any user whose /users/{uid} document has role == 'admin' to modify any menu item.
+
+||
+— Logical OR: the request succeeds if either the admin check or the vendor-owner check passes.
+
+signedIn() && vendorOwner(vendorId) == request.auth.uid
+— Allows the vendor owner to modify items only if they are logged in (request.auth != null) and the ownerUid field on the parent /vendors/{vendorId} document matches their request.auth.uid.
+
+Any unauthenticated user, student or another vendor whose UID does not match vendorOwner(vendorId) and who is not an admin, fails both sides of the ||, so Firestore rejects their write with permission-denied
+
+2. For users, vendors, menu and orders: who can read and who can write each one, according to your rules? (table (who reads / who writes))
+
+1)  Collection / Path:
+    users/{uid}
+
+Who Can Read:
+The user themselves (request.auth.uid == uid) or an admin.
+
+Who Can Write:
+Create: The user themselves, only with role == 'student'.
+
+Update: An admin or the user themselves as long as role stays unchanged.
+
+Delete: Admin only.
+
+2.  Collection / Path:
+    vendors/{vendorId}
+
+Who Can Read:
+Anyone include the signed out if approved == true, otherwise only the vendor owner (ownerUid == request.auth.uid) or an admin.
+
+Who Can Write:
+Create: An admin or a signed-in user creating their own vendor (ownerUid == request.auth.uid) with approved == false.
+
+Update: An admin or the vendor owner provided approved and ownerUid are not modified.
+
+Delete: Admin only.
+
+3.  Collection / Path:
+    vendors/{vendorId}/menu/{itemId}
+
+Who Can Read:
+Anyone.
+
+Who Can Write:
+An admin or the signed-in vendor owner whose UID matches the parent vendor's ownerUid.
+
+4.  Collection / Path:
+    orders/{orderId}
+
+Who Can Read:
+Signed-in student who placed the order (studentUid), the vendor owner (vendorOwnerUid) or an admin.
+
+Who Can Write:
+Create: Signed-in student matching studentUid, with status == 'Received' and vendorOwnerUid matching the vendor's actual ownerUid.
+
+Update: Vendor owner only change status or the student while status == 'Received' may only change pickupTime.
+
+Delete: The student who placed the order, only while status == 'Received'.
+
+3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
+Hiding vendor buttons in React only changes what is rendered in the user's browser. It does not protect the database. Because React runs on the client side and the Firebase config (apiKey, projectId) is public in the frontend bundle, a student can open browser DevTools, inspect or modify the JavaScript/state or call the Firestore SDK/REST API directly with updateDoc to send a write request to /vendors/{vendorId}/menu/{itemId}.
+
+Firestore Security Rules running on Google's servers. Every write request is evaluated against "allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);" using the verified Firebase Auth token (request.auth.uid). Because a student is neither an admin nor the matching vendorOwner(vendorId), the Firestore server rejects the price change before it ever touches the database.

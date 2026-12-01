@@ -46,3 +46,21 @@
 - What I asked for: Explain what the error of blank screen after add personal feature codes for this week.
 - What I kept, changed or rejected, and why: I changed the position of variable (activeCategory) declaration in VendorPage.jsx because the activeCategory is called before it declare.
 - One thing the AI got wrong and how I fixed it: none
+
+## Week 7
+
+- Tool(s): Copilot in VS Code
+- What I asked for: Explain the personal feature: filter the category for lab 7.
+- What I kept, changed or rejected, and why: I add new line of const in MenuManager.jsx and changed the form's existing ["name", "description", ....]...
+- One thing the AI got wrong and how I fixed it: none
+
+- Tool(s): Gemini
+- What I asked for: Explain what the error of blank screen of dashboard page and the error for where() function.
+- What I kept, changed or rejected, and why: The error where() function is because there is no "category" variable for in MenuManager.jsx and cause the dashboard page become blank. Fix with add this codes in MenuManager.jsx:
+  const [category, setCategory] = useState("All");
+  const { data: menu } = useSubscription(
+  subscribeToMenu,
+  [vendorId, category],
+  [],
+  );
+- One thing the AI got wrong and how I fixed it: AI changed the codes in vendors.js and VendorOrders.jsx but the error is in MenuManager.jsx.
