@@ -1,58 +1,67 @@
-import { useLocalStorage } from "../hooks/useLocalStorage.js";
+import { useCallback, useMemo } from "react";
 import { CartContext } from "./cart-context.js";
+import { useLocalStorage } from "../hooks/useLocalStorage.js";
 
-function CartProvider({ children }) {
+export function CartProvider({ children }) {
   const [cart, setCart] = useLocalStorage("campuseats-cart", []);
 
-  const count = cart.reduce((total, line) => total + line.qty, 0);
-  const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0);
+  // useCallback: the SAME function every render, so memo(MenuItemCard) can skip work.
+  const addToCart = useCallback(
+    (item) => {
+      setCart((prev) => {
+        const existing = prev.find((line) => line.item.id === item.id);
+        if (existing)
+          return prev.map((line) =>
+            line.item.id === item.id ? { ...line, qty: line.qty + 1 } : line,
+          );
+        return [...prev, { item, qty: 1 }];
+      });
+    },
+    [setCart],
+  );
 
-  function addToCart(item) {
-    setCart((previousCart) => {
-      const existingLine = previousCart.find(
-        (line) => line.item.id === item.id,
+  const changeQty = useCallback(
+    (itemId, delta) => {
+      setCart((prev) =>
+        prev
+          .map((line) =>
+            line.item.id === itemId ? { ...line, qty: line.qty + delta } : line,
+          )
+          .filter((line) => line.qty > 0),
       );
+    },
+    [setCart],
+  );
 
-      if (existingLine) {
-        return previousCart.map((line) =>
-          line.item.id === item.id ? { ...line, qty: line.qty + 1 } : line,
-        );
-      }
+  const removeFromCart = useCallback(
+    (itemId) => {
+      setCart((prev) => prev.filter((line) => line.item.id !== itemId));
+    },
+    [setCart],
+  );
 
-      return [...previousCart, { item, qty: 1 }];
-    });
-  }
-
-  function changeQty(itemId, change) {
-    setCart((previousCart) =>
-      previousCart
-        .map((line) =>
-          line.item.id === itemId ? { ...line, qty: line.qty + change } : line,
-        )
-        .filter((line) => line.qty > 0),
-    );
-  }
-
-  function removeFromCart(itemId) {
-    setCart((previousCart) =>
-      previousCart.filter((line) => line.item.id !== itemId),
-    );
-  }
-
-  function clearCart() {
+  // TODO 1: const clearCart = useCallback(...) Hint: same shape, body issetCart([]);
+  // useMemo: a new value object only when the cart changes.
+  const clearCart = useCallback(() => {
     setCart([]);
-  }
+  }, [setCart]);
 
-  const value = {
-    cart,
-    count,
-    total,
-    addToCart,
-    changeQty,
-    removeFromCart,
-    clearCart,
-  };
-
+  const value = useMemo(() => {
+    const count = cart.reduce((sum, line) => sum + line.qty, 0);
+    const total = cart.reduce(
+      (sum, line) => sum + line.item.price * line.qty,
+      0,
+    );
+    return {
+      cart,
+      count,
+      total,
+      addToCart,
+      changeQty,
+      removeFromCart,
+      clearCart,
+    };
+  }, [cart, addToCart, changeQty, removeFromCart, clearCart]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
