@@ -128,3 +128,43 @@ Delete: The student who placed the order, only while status == 'Received'.
 Hiding vendor buttons in React only changes what is rendered in the user's browser. It does not protect the database. Because React runs on the client side and the Firebase config (apiKey, projectId) is public in the frontend bundle, a student can open browser DevTools, inspect or modify the JavaScript/state or call the Firestore SDK/REST API directly with updateDoc to send a write request to /vendors/{vendorId}/menu/{itemId}.
 
 Firestore Security Rules running on Google's servers. Every write request is evaluated against "allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);" using the verified Firebase Auth token (request.auth.uid). Because a student is neither an admin nor the matching vendorOwner(vendorId), the Firestore server rejects the price change before it ever touches the database.
+
+# Week 8 reflection
+
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+   1. ProtectedRoute.jsx
+
+   What it checks: Verifies that ProtectedRoute displays a loading indicator while AuthContext is resolving, redirects unauthenticated visitors away from protected pages, blocks users whose role does not match the required role and renders child routes only when the user is signed in with the authorized role.
+
+   Bug it catches: Catches missing or undefined role exposure on AuthContext.
+   2. MenuItemCard.jsx
+
+   What it checks: Verifies that MenuItemCard renders the item's name, description and formatted price in RM and disables the "Add to cart" action when the item is sold out or the vendor is closed.
+
+   Bug it catches: Catches broken availability states that would allow students to add sold out items to their cart, formatting errors in price display or missing item fields needed at checkout.
+   3. feature.js (Personal Feature: filter by category)
+
+   What it checks: Verifies the personal feature functions across "All" or other categories and expected output structures are returned.
+
+   Bug it catches: Catches invalid or mismatched arguments passed into Firestore where() queries and edge-case failures when switching between "All" and filtered views.
+
+2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.
+
+   Deployment Steps Run:
+   1. Built the production bundle locally using npm run build to generate the static dist and verify there were no build or import errors.
+
+   2. Initialized and deployed Firestore security rules so production Firestore enforced the role-based users, vendors, menu and orders rules.
+
+   3. Deployed the frontend bundle to hosting and verified authentication, menu browsing, cart checkout, and vendor dashboard updates on the live site.
+
+   Live URL: (https://campuseats-2415531.web.app/)
+
+   Problem Hit & Fix:
+
+   Problem: Refreshing the browser on client-side routes such as /dashboard returned a 404 Not Found error because the hosting server looked for a physical /dashboard/index.html file instead of letting React Router handle the path.
+
+   Fix: Added a catch-all SPA rewrite rule in firebase.json ("rewrites": [{ "source": "**", "destination": "/index.html" }]) so all routes serve index.html for React Router to resolve.
+
+3. One decision from Weeks 5–8 you would make differently now, and why.
+
+   If I were starting Weeks 5–8 again, I would standardize a single object-based signature for all subscribeTo\* service functions and useSubscription hooks from the beginning. In my implementation, whenever a service function's parameters changed such as adding category to subscribeToMenu(vendorId, category, onData, onError) for the personal feature while MenuManager still called useSubscription(subscribeToMenu, [vendorId]), the onData callback shifted into the category argument and caused runtime Firestore where() errors (Unsupported field value: a function). Passing a single named options object subscribeToMenu({ vendorId, category, onData, onError }) would eliminate positional parameter mismatches and make debugging much faster.

@@ -3,7 +3,8 @@ import { useVendor } from "../hooks/useVendor.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import { useAuth } from "../hooks/useAuth.js";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { filterMenuByCategory } from "../features.js";
 
 function VendorPage() {
   const { id } = useParams();
@@ -11,7 +12,7 @@ function VendorPage() {
   const preferenceKey = user?.uid ? `ce-category-${user.uid}` : null;
   const [activeCategory, setActiveCategory] = useState("All");
   const [loadedPreferenceKey, setLoadedPreferenceKey] = useState(null);
-  const { vendor, menu, loading, error } = useVendor(id, activeCategory);
+  const { vendor, menu, loading, error } = useVendor(id);
 
   useEffect(() => {
     if (authLoading) return;
@@ -50,6 +51,18 @@ function VendorPage() {
     return <Loading />;
   }
 
+  const items = useMemo(() => {
+    if (!vendor) return [];
+
+    const itemsWithVendor = menu.map((item) => ({
+      ...item,
+      vendorName: vendor.name,
+      vendorOwnerUid: vendor.ownerUid ?? null,
+    }));
+
+    return filterMenuByCategory(itemsWithVendor, activeCategory);
+  }, [menu, vendor, activeCategory]);
+
   if (loading) return <Loading />;
 
   if (error)
@@ -63,13 +76,6 @@ function VendorPage() {
         Vendor not found. <Link to="/">Back to vendors</Link>
       </p>
     );
-
-  // Each cart line must know its vendor, so orders can be split per vendor.
-  const items = menu.map((item) => ({
-    ...item,
-    vendorName: vendor.name,
-    vendorOwnerUid: vendor.ownerUid ?? null,
-  }));
 
   return (
     <section>

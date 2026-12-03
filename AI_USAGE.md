@@ -64,3 +64,12 @@
   [],
   );
 - One thing the AI got wrong and how I fixed it: AI changed the codes in vendors.js and VendorOrders.jsx but the error is in MenuManager.jsx.
+
+## Week 8
+
+- Tool(s): Copilot in VS Code
+- What I asked for: Explain the personal feature: filter the category for lab 8.
+- What I kept, changed or rejected, and why: I changed some of the codes VendorPage.jsx and import two new lines:
+  import { useEffect, useMemo, useState } from "react";
+  import { filterMenuByCategory } from "../features.js";
+- One thing the AI got wrong and how I fixed it: none
