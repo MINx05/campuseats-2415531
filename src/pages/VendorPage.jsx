@@ -14,6 +14,18 @@ function VendorPage() {
   const [loadedPreferenceKey, setLoadedPreferenceKey] = useState(null);
   const { vendor, menu, loading, error } = useVendor(id);
 
+  const items = useMemo(() => {
+    if (!vendor) return [];
+
+    const itemsWithVendor = menu.map((item) => ({
+      ...item,
+      vendorName: vendor.name,
+      vendorOwnerUid: vendor.ownerUid ?? null,
+    }));
+
+    return filterMenuByCategory(itemsWithVendor, activeCategory);
+  }, [menu, vendor, activeCategory]);
+
   useEffect(() => {
     if (authLoading) return;
 
@@ -50,18 +62,6 @@ function VendorPage() {
   if (authLoading || loadedPreferenceKey !== (preferenceKey ?? "guest")) {
     return <Loading />;
   }
-
-  const items = useMemo(() => {
-    if (!vendor) return [];
-
-    const itemsWithVendor = menu.map((item) => ({
-      ...item,
-      vendorName: vendor.name,
-      vendorOwnerUid: vendor.ownerUid ?? null,
-    }));
-
-    return filterMenuByCategory(itemsWithVendor, activeCategory);
-  }, [menu, vendor, activeCategory]);
 
   if (loading) return <Loading />;
 
