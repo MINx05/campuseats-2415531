@@ -19,3 +19,7 @@ If you are developing a production application, we recommend using TypeScript wi
 
 1. Al-Khairat Restaurant from 2414181
 2. Hanafi's Kitchen from 2411193
+
+## Live URL
+
+https://campuseats-2415531.web.app
