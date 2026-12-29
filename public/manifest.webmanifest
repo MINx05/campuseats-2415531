@@ -28,10 +28,10 @@
   ],
   "shortcuts": [
     {
-      "name": "Orders",
-      "short_name": "Orders",
-      "description": "View your CampusEats orders",
-      "url": "/orders"
+      "name": "Rice",
+      "short_name": "Rice",
+      "description": "Browse Rice menu items",
+      "url": "/vendor/2415531-kafe-bilal?cat=Rice"
     }
   ]
 }

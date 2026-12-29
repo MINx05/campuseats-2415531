@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
@@ -8,6 +8,8 @@ import { filterMenuByCategory } from "../features.js";
 
 function VendorPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const urlCategory = searchParams.get("cat");
   const { user, loading: authLoading } = useAuth();
   const preferenceKey = user?.uid ? `ce-category-${user.uid}` : null;
   const [activeCategory, setActiveCategory] = useState("All");
@@ -29,8 +31,9 @@ function VendorPage() {
   useEffect(() => {
     if (authLoading) return;
 
-    let savedCategory = "All";
-    if (preferenceKey) {
+    let savedCategory = urlCategory || "All";
+
+    if (!urlCategory && preferenceKey) {
       try {
         savedCategory = localStorage.getItem(preferenceKey) ?? "All";
       } catch (error) {
@@ -42,7 +45,7 @@ function VendorPage() {
     }
     setActiveCategory(savedCategory);
     setLoadedPreferenceKey(preferenceKey ?? "guest");
-  }, [authLoading, preferenceKey]);
+  }, [authLoading, preferenceKey, urlCategory]);
 
   function handleCategoryChange(category) {
     setActiveCategory(category);

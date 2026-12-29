@@ -73,3 +73,15 @@
   import { useEffect, useMemo, useState } from "react";
   import { filterMenuByCategory } from "../features.js";
 - One thing the AI got wrong and how I fixed it: none
+
+## Week 9
+
+- Tool(s): Copilot in VS Code
+- What I asked for: Guide for lab 9 and explain the personal feature: filter the category for lab 9.
+- What I kept, changed or rejected, and why: Change some code in VendorPage.jsx for personal feature.
+- One thing the AI got wrong and how I fixed it: none
+
+- Tool(s): Gemini
+- What I asked for: Explain how to fix the error that admin page become blank after Lab 9
+- What I kept, changed or rejected, and why: Clear cache in Chrome DevTools
+- One thing the AI got wrong and how I fixed it: none
