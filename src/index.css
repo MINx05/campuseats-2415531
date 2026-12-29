@@ -624,3 +624,10 @@ a.card:hover {
   padding: 0.3rem 0.8rem;
   font-size: 0.85rem;
 }
+
+/* Week 9: an installable app must fit a phone screen */
+@media (max-width: 390px) {
+  .header {
+    flex-wrap: wrap;
+  }
+}
