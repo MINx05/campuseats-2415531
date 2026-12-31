@@ -23,3 +23,13 @@ If you are developing a production application, we recommend using TypeScript wi
 ## Live URL
 
 https://campuseats-2415531.web.app
+
+## Offline behaviour
+
+| Request                      | Handled by       | Strategy     | Why                      |
+| ---------------------------- | ---------------- | ------------ | ------------------------ |
+| App shell (HTML, JS, CSS)    | Precache         | Precache     | Opens instantly, offline |
+| Page URLs (/, /vendor/:id)   | navigateFallback | index.html   | TODO                     |
+| /\_\_/auth/ (Google sign-in) | Denylist         | Network only | TODO                     |
+| Menu photos (links)          | menu-images      | TODO         | TODO                     |
+| Firestore and Auth           | Not the worker   | (Week 11)    | TODO                     |
