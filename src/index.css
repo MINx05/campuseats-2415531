@@ -649,3 +649,45 @@ a.card:hover {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   max-width: calc(100vw - 2rem);
 }
+
+/* Lab 10 - Personal feature: filter by category: icons for category svg */
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #1f2937;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.chip.active {
+  background: #00685e;
+  border-color: #00685e;
+  color: #ffffff;
+}
+
+.cat-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Turns dark SVG icons white when the chip is active */
+.chip.active .cat-icon {
+  filter: brightness(0) invert(1);
+}

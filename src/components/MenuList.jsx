@@ -1,17 +1,16 @@
 import { Link, useLocation } from "react-router";
 import { useCart } from "../hooks/useCart.js";
 import MenuItemCard from "./MenuItemCard.jsx";
+import { CATEGORIES, CATEGORY_ICONS } from "../services/categories.js";
 
 function MenuList({ items, activeCategory = "All", onCategoryChange }) {
   const location = useLocation();
   const { addToCart } = useCart();
 
-  const categories = ["All", "Rice", "Noodles", "Drinks", "Starters", "Snacks"];
-
   return (
     <>
       <div className="category-filter" aria-label="Filter menu by category">
-        {categories.map((category) => {
+        {CATEGORIES.map((category) => {
           const nextUrl =
             category === "All"
               ? location.pathname
@@ -24,6 +23,12 @@ function MenuList({ items, activeCategory = "All", onCategoryChange }) {
               className={`chip ${activeCategory === category ? "active" : ""}`}
               onClick={() => onCategoryChange?.(category)}
             >
+              <img
+                src={CATEGORY_ICONS[category] ?? "/icons/cat-all.svg"}
+                alt=""
+                aria-hidden="true"
+                className="cat-icon"
+              />
               {category}
             </Link>
           );

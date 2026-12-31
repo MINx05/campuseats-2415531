@@ -6,6 +6,7 @@ import {
   setItemAvailable,
   deleteMenuItem,
 } from "../services/vendors.js";
+import { CATEGORIES, CATEGORY_ICONS } from "../services/categories.js";
 
 const EMPTY = {
   name: "",
@@ -14,7 +15,6 @@ const EMPTY = {
   category: "",
   photoUrl: "",
 };
-const CATEGORIES = ["Rice", "Noodles", "Drinks", "Starters", "Snacks"];
 
 function MenuManager({ vendorId }) {
   const [category, setCategory] = useState("All");
@@ -88,9 +88,9 @@ function MenuManager({ vendorId }) {
               required
             >
               <option value="">Choose a category</option>
-              {CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {category}
+              {CATEGORIES.filter((c) => c !== "All").map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
                 </option>
               ))}
             </select>

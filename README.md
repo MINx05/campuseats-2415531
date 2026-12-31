@@ -26,10 +26,10 @@ https://campuseats-2415531.web.app
 
 ## Offline behaviour
 
-| Request                      | Handled by       | Strategy     | Why                      |
-| ---------------------------- | ---------------- | ------------ | ------------------------ |
-| App shell (HTML, JS, CSS)    | Precache         | Precache     | Opens instantly, offline |
-| Page URLs (/, /vendor/:id)   | navigateFallback | index.html   | TODO                     |
-| /\_\_/auth/ (Google sign-in) | Denylist         | Network only | TODO                     |
-| Menu photos (links)          | menu-images      | TODO         | TODO                     |
-| Firestore and Auth           | Not the worker   | (Week 11)    | TODO                     |
+| Request                      | Handled by       | Strategy     | Why                                                                                 |
+| ---------------------------- | ---------------- | ------------ | ----------------------------------------------------------------------------------- |
+| App shell (HTML, JS, CSS)    | Precache         | Precache     | Opens instantly, offline                                                            |
+| Page URLs (/, /vendor/:id)   | navigateFallback | index.html   | SPA routes load from cached index.html so React Router can render offline           |
+| /\_\_/auth/ (Google sign-in) | Denylist         | Network only | 0Auth/sign-in redirects need live auth servers and must not fall back to index html |
+| Menu photos (links)          | menu-images      | CacheFirst   | Keeps previously viewed food photos available offline with minimal bandwidth        |
+| Firestore and Auth           | Not the worker   | (Week 11)    | Real-time queries and tokens use Firebase's own SDK/persistence rather than sw.js   |
