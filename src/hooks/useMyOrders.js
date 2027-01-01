@@ -7,13 +7,16 @@ export function useMyOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [fromCache, setFromCache] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     const unsubscribe = subscribeToMyOrders(
       user.uid,
-      (data) => {
+      // 2. The onData callback now receives two values:
+      (data, cached) => {
         setOrders(data);
+        setFromCache(cached);
         setLoading(false);
       },
       (err) => {
@@ -23,5 +26,5 @@ export function useMyOrders() {
     );
     return unsubscribe;
   }, [user]);
-  return { orders, loading, error };
+  return { orders, loading, error, fromCache };
 }

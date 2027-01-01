@@ -12,7 +12,7 @@ import {
 } from "firebase/firestore";
 
 // One order per vendor in the cart, all in a single batch.
-export async function placeOrders(user, cart, details) {
+export function placeOrders(user, cart, details) {
   const byVendor = new Map();
 
   for (const line of cart) {
@@ -43,7 +43,29 @@ export async function placeOrders(user, cart, details) {
       createdAt: serverTimestamp(),
     });
   }
-  await batch.commit();
+  return batch.commit();
+}
+
+// 2. Listen to metadata too, so "waiting to send" disappears by itself when the
+// queued write reaches the server. fromCache = this copy is from the last visit.
+function subscribeWhere(field, value, onData, onError) {
+  const q = query(collection(db, "orders"), where(field, "==", value));
+  return onSnapshot(
+    q,
+    { includeMetadataChanges: true },
+    (s) =>
+      onData(
+        newestFirst(
+          s.docs.map((d) => ({
+            id: d.id,
+            ...d.data(),
+            pending: d.metadata.hasPendingWrites, // TODO 3: is this document still queued on the phone?
+          })),
+        ),
+        s.metadata.fromCache,
+      ),
+    onError,
+  );
 }
 
 export function subscribeToMyOrders(uid, onData, onError) {

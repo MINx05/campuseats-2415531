@@ -4,7 +4,7 @@ import { useMyOrders } from "../hooks/useMyOrders.js";
 import OrderActions from "../components/OrderActions.jsx";
 
 function OrdersPage() {
-  const { orders, loading, error } = useMyOrders();
+  const { orders, loading, error, fromCache } = useMyOrders();
 
   if (loading) {
     return (
@@ -57,7 +57,17 @@ function OrdersPage() {
             </p>
             <p className="price">RM {order.total.toFixed(2)}</p>
             <OrderStatus status={order.status} />
+            {order.pending && (
+              <p className="pending-note">
+                Waiting to send: it will go automatically when you are online.
+              </p>
+            )}
             {order.status === "Received" && <OrderActions order={order} />}
+            {fromCache && (
+              <p className="cache-note">
+                Saved copy from your last connection.
+              </p>
+            )}
           </li>
         ))}
       </ul>

@@ -7,6 +7,7 @@ import {
   deleteMenuItem,
 } from "../services/vendors.js";
 import { CATEGORIES, CATEGORY_ICONS } from "../services/categories.js";
+import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
 
 const EMPTY = {
   name: "",
@@ -27,6 +28,8 @@ function MenuManager({ vendorId }) {
   const [error, setError] = useState("");
   const handleChange = (e) =>
     setValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const [note, setNote] = useState("");
+  const online = useOnlineStatus();
 
   async function handleAdd(e) {
     e.preventDefault();
@@ -35,15 +38,16 @@ function MenuManager({ vendorId }) {
       return setError("Name and a price above 0 are required.");
 
     setError("");
-    try {
-      await addMenuItem(vendorId, {
-        ...values,
-        name: values.name.trim(),
-        price,
-      });
+
+    if (!online) {
+      const item = { ...values, name: values.name.trim(), price };
+      addMenuItem(vendorId, item, null).catch((err) =>
+        console.error("Not sent:", err),
+      );
       setValues(EMPTY);
-    } catch (err) {
-      setError(err.message);
+      e.target.reset();
+      setNote("Saved on this device. It will sync when you are back online.");
+      return;
     }
   }
 
@@ -108,6 +112,11 @@ function MenuManager({ vendorId }) {
         {error && (
           <p className="field-error" role="alert">
             {error}
+          </p>
+        )}
+        {note && (
+          <p className="pending-note" role="status">
+            {note}
           </p>
         )}
         <button type="submit" className="btn">
