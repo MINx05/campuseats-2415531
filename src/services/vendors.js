@@ -33,17 +33,19 @@ export function subscribeToVendor(vendorId, onData, onError) {
 }
 
 // Personal feature: Filter in the query itself: where('category', '==', cat).
-export function subscribeToMenu(vendorId, category, onData, onError) {
+export function subscribeToMenu(vendorId, category = "All", callback, onError) {
   const menuRef = collection(db, "vendors", vendorId, "menu");
   const menuQuery =
-    category === "All"
-      ? menuRef
-      : query(menuRef, where("category", "==", category));
+    category && category !== "All"
+      ? query(menuRef, where("category", "==", category))
+      : menuRef;
 
   return onSnapshot(
     menuQuery,
-    (snapshot) =>
-      onData(snapshot.docs.map((d) => ({ id: d.id, vendorId, ...d.data() }))),
+    (snapshot) => {
+      const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      callback(items, { fromCache: snapshot.metadata.fromCache });
+    },
     onError,
   );
 }

@@ -86,9 +86,16 @@
 - What I kept, changed or rejected, and why: Clear cache in Chrome DevTools
 - One thing the AI got wrong and how I fixed it: none
 
-## Week 9
+## Week 10
 
 - Tool(s): Gemini
 - What I asked for: Explain how to fix the error for npm run build not working, guide the personal feature for lab 10
 - What I kept, changed or rejected, and why: change codes in MenuManager.jsx and MenuList.jsx. Add categories.js in src/services for categories icons.
+- One thing the AI got wrong and how I fixed it: none
+
+## Week 11
+
+- Tool(s): Gemini
+- What I asked for: Fix the error of offline network and explain the personal feature for lab 11
+- What I kept, changed or rejected, and why: Changed codes in vendors.js for categories link still work offline
 - One thing the AI got wrong and how I fixed it: none
